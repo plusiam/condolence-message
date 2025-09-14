@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>조문 감사 메시지 작성 도우미</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans KR', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        select, input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+        
+        select:focus, input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .radio-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .radio-option {
+            position: relative;
+            flex: 1;
+            min-width: 100px;
+        }
+        
+        .radio-option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+            z-index: 2;
+        }
+        
+        .radio-label {
+            display: block;
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+        
+        .radio-option input[type="radio"]:checked + .radio-label {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+        }
+        
+        .radio-option:hover .radio-label {
+            border-color: #667eea;
+        }
+        
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .message-container {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+            animation: slideUp 0.3s ease;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .message-title {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn-small {
+            padding: 8px 15px;
+            font-size: 13px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-copy {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-copy:hover {
+            background: #5a67d8;
+        }
+        
+        .btn-regenerate {
+            background: #48bb78;
+            color: white;
+        }
+        
+        .btn-regenerate:hover {
+            background: #38a169;
+        }
+        
+        .message-text {
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            line-height: 1.8;
+            color: #333;
+            white-space: pre-wrap;
+            min-height: 100px;
+            border: 1px solid #e0e0e0;
+            font-size: 15px;
+            outline: none;
+        }
+        
+        .message-text:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .toast.show {
+            opacity: 1;
+        }
+        
+        .info-box {
+            background: #f0f4ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+            font-size: 14px;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🙏 조문 감사 메시지</h1>
+        <p class="subtitle">조문해 주신 분들께 상황에 맞는 감사 인사를 전해보세요</p>
+        
+        <div class="info-box">
+            💡 상주와 고인과의 관계에 따라 적절한 메시지를 생성해드립니다. 생성된 메시지는 자유롭게 수정하실 수 있습니다.
+        </div>
+        
+        <div class="form-group">
+            <label for="mournerRelation">상주와 고인과의 관계 *</label>
+            <select id="mournerRelation">
+                <option value="">선택해주세요</option>
+                <option value="son_father">아들 - 부친상</option>
+                <option value="son_mother">아들 - 모친상</option>
+                <option value="daughter_father">딸 - 부친상</option>
+                <option value="daughter_mother">딸 - 모친상</option>
+                <option value="soninlaw_father">사위 - 빙부상(장인)</option>
+                <option value="soninlaw_mother">사위 - 빙모상(장모)</option>
+                <option value="daughterinlaw_father">며느리 - 시부상(시아버지)</option>
+                <option value="daughterinlaw_mother">며느리 - 시모상(시어머니)</option>
+                <option value="spouse_husband">아내 - 남편상</option>
+                <option value="spouse_wife">남편 - 아내상</option>
+                <option value="grandchild_grandfather">손자/손녀 - 조부상</option>
+                <option value="grandchild_grandmother">손자/손녀 - 조모상</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="visitorRelation">조문객과의 관계 *</label>
+            <select id="visitorRelation">
+                <option value="">선택해주세요</option>
+                <option value="friend">친구</option>
+                <option value="colleague">직장 동료</option>
+                <option value="boss">직장 상사</option>
+                <option value="subordinate">직장 후배</option>
+                <option value="relative">친척/친지</option>
+                <option value="teacher">선생님/은사님</option>
+                <option value="neighbor">이웃</option>
+                <option value="acquaintance">지인</option>
+                <option value="business">거래처/사업 관계자</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="condolenceType">조문 방식 *</label>
+            <select id="condolenceType">
+                <option value="">선택해주세요</option>
+                <option value="visit">직접 방문</option>
+                <option value="visitMoney">방문 및 부의금</option>
+                <option value="money">부의금만</option>
+                <option value="wreath">화환/조화</option>
+                <option value="wreathMoney">화환 및 부의금</option>
+                <option value="contact">연락/문자 위로</option>
+                <option value="all">방문, 부의금, 화환</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label>메시지 톤</label>
+            <div class="radio-group">
+                <div class="radio-option">
+                    <input type="radio" id="formal" name="tone" value="formal" checked>
+                    <label class="radio-label" for="formal">정중한</label>
+                </div>
+                <div class="radio-option">
+                    <input type="radio" id="warm" name="tone" value="warm">
+                    <label class="radio-label" for="warm">따뜻한</label>
+                </div>
+                <div class="radio-option">
+                    <input type="radio" id="simple" name="tone" value="simple">
+                    <label class="radio-label" for="simple">간결한</label>
+                </div>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="recipientName">받는 분 성함 (선택)</label>
+            <input type="text" id="recipientName" placeholder="예: 김철수">
+        </div>
+        
+        <button onclick="generateMessage()">메시지 생성하기</button>
+        
+        <div id="messageContainer" class="message-container" style="display: none;">
+            <div class="message-header">
+                <span class="message-title">생성된 메시지</span>
+                <div class="action-buttons">
+                    <button class="btn-small btn-regenerate" onclick="generateMessage()">다시 생성</button>
+                    <button class="btn-small btn-copy" onclick="copyMessage()">복사하기</button>
+                </div>
+            </div>
+            <div id="messageText" class="message-text" contenteditable="true"></div>
+        </div>
+    </div>
+    
+    <div id="toast" class="toast"></div>
+    
+    <script>
+        const messages = {
+            // 부친상 - 아들
+            son_father: {
+                visit: {
+                    formal: [
+                        "{name}바쁘신 중에도 부친상에 직접 찾아와 주셔서 깊이 감사드립니다.\n아버지께서 편안히 가실 수 있도록 함께 해주신 덕분에 큰 위로가 되었습니다.",
+                        "{name}먼 길 마다않고 부친의 마지막 길에 함께 해주셔서 진심으로 감사드립니다.\n따뜻한 위로와 격려 잊지 않겠습니다."
+                    ],
+                    warm: [
+                        "{name}어려운 시간에 직접 와주셔서 정말 감사합니다.\n아버지 편안히 보내드렸습니다. 큰 힘이 되었습니다.",
+                        "{name}바쁘신데도 찾아와 주셔서 감사합니다.\n덕분에 아버지 잘 모시고 보내드렸습니다."
+                    ],
+                    simple: [
+                        "{name}직접 찾아와 주셔서 감사합니다.\n큰 위로가 되었습니다.",
+                        "{name}바쁘신 중에 와주셔서 감사드립니다."
+                    ]
+                },
+                visitMoney: {
+                    formal: [
+                        "{name}바쁘신 중에도 직접 찾아와 주시고 정성까지 보내주셔서 깊이 감사드립니다.\n부친께서 편안히 가실 수 있었습니다.",
+                        "{name}먼 길 오시고 따뜻한 마음까지 전해주셔서 진심으로 감사드립니다.\n아버지 좋은 곳으로 가셨습니다."
+                    ],
+                    warm: [
+                        "{name}직접 와주시고 정성까지 보내주셔서 정말 감사합니다.\n아버지 편안히 보내드렸습니다.",
+                        "{name}찾아와 주시고 마음까지 써주셔서 감사합니다.\n큰 위로와 힘이 되었습니다."
+                    ],
+                    simple: [
+                        "{name}찾아와 주시고 정성 보내주셔서 감사합니다.",
+                        "{name}와주시고 마음 써주셔서 감사드립니다."
+                    ]
+                },
+                money: {
+                    formal: [
+                        "{name}부친상에 정성스런 부의를 보내주셔서 깊이 감사드립니다.\n따뜻한 마음 잘 받았습니다.",
+                        "{name}어려운 때 위로와 정성을 보내주셔서 진심으로 감사드립니다.\n아버지 편안히 모시고 보내드렸습니다."
+                    ],
+                    warm: [
+                        "{name}따뜻한 마음과 정성 보내주셔서 정말 감사합니다.\n덕분에 힘이 났습니다.",
+                        "{name}위로와 정성 보내주셔서 감사합니다.\n아버지 잘 보내드렸습니다."
+                    ],
+                    simple: [
+                        "{name}정성 보내주셔서 감사합니다.",
+                        "{name}마음 써주셔서 감사드립니다."
+                    ]
+                },
+                wreath: {
+                    formal: [
+                        "{name}부친상에 정성스런 조화를 보내주셔서 깊이 감사드립니다.\n아버지 가시는 길이 더욱 아름다웠습니다.",
+                        "{name}아름다운 화환을 보내주셔서 진심으로 감사드립니다.\n따뜻한 마음 잘 받았습니다."
+                    ],
+                    warm: [
+                        "{name}아름다운 조화 보내주셔서 정말 감사합니다.\n아버지께서도 기뻐하셨을 것 같습니다.",
+                        "{name}정성스런 화환 보내주셔서 감사합니다.\n큰 위로가 되었습니다."
+                    ],
+                    simple: [
+                        "{name}조화 보내주셔서 감사합니다.",
+                        "{name}화환 보내주셔서 감사드립니다."
+                    ]
+                },
+                contact: {
+                    formal: [
+                        "{name}부친상에 따뜻한 위로의 말씀 전해주셔서 감사드립니다.\n큰 힘이 되었습니다.",
+                        "{name}진심 어린 조의와 위로 전해주셔서 깊이 감사드립니다.\n아버지 편안히 보내드렸습니다."
+                    ],
+                    warm: [
+                        "{name}따뜻한 위로 전해주셔서 정말 감사합니다.\n마음이 많이 따뜻해졌습니다.",
+                        "{name}위로의 말씀 전해주셔서 감사합니다.\n큰 힘이 되었습니다."
+                    ],
+                    simple: [
+                        "{name}위로 전해주셔서 감사합니다.",
+                        "{name}연락 주셔서 감사드립니다."
+                    ]
+                }
+            },
+            // 모친상 - 아들
+            son_mother: {
+                visit: {
+                    formal: [
+                        "{name}바쁘신 중에도 모친상에 직접 찾아와 주셔서 깊이 감사드립니다.\n어머니께서 편안히 가실 수 있도록 함께 해주신 덕분에 큰 위로가 되었습니다.",
+                        "{name}먼 길 마다않고 모친의 마지막 길에 함께 해주셔서 진심으로 감사드립니다.\n따뜻한 위로와 격려 잊지 않겠습니다."
+                    ],
+                    warm: [
+                        "{name}어려운 시간에 직접 와주셔서 정말 감사합니다.\n어머니 편안히 보내드렸습니다. 큰 힘이 되었습니다.",
+                        "{name}바쁘신데도 찾아와 주셔서 감사합니다.\n덕분에 어머니 잘 모시고 보내드렸습니다."
+                    ],
+                    simple: [
+                        "{name}직접 찾아와 주셔서 감사합니다.\n큰 위로가 되었습니다.",
+                        "{name}바쁘신 중에 와주셔서 감사드립니다."
+                    ]
+                },
+                visitMoney: {
+                    formal: [
+                        "{name}바쁘신 중에도 직접 찾아와 주시고 정성까지 보내주셔서 깊이 감사드립니다.\n모친께서 편안히 가실 수 있었습니다.",
+                        "{name}먼 길 오시고 따뜻한 마음까지 전해주셔서 진심으로 감사드립니다.\n어머니 좋은 곳으로 가셨습니다."
+                    ],
+                    warm: [
+                        "{name}직접 와주시고 정성까지 보내주셔서 정말 감사합니다.\n어머니 편안히 보내드렸습니다.",
+                        "{name}찾아와 주시고 마음까지 써주셔서 감사합니다.\n큰 위로와 힘이 되었습니다."
+                    ],
+                    simple: [
+                        "{name}찾아와 주시고 정성 보내주셔서 감사합니다.",
+                        "{name}와주시고 마음 써주셔서 감사드립니다."
+                    ]
+                },
+                money: {
+                    formal: [
+                        "{name}모친상에 정성스런 부의를 보내주셔서 깊이 감사드립니다.\n따뜻한 마음 잘 받았습니다.",
+                        "{name}어려운 때 위로와 정성을 보내주셔서 진심으로 감사드립니다.\n어머니 편안히 모시고 보내드렸습니다."
+                    ],
+                    warm: [
+                        "{name}따뜻한 마음과 정성 보내주셔서 정말 감사합니다.\n덕분에 힘이 났습니다.",
+                        "{name}위로와 정성 보내주셔서 감사합니다.\n어머니 잘 보내드렸습니다."
+                    ],
+                    simple: [
+                        "{name}정성 보내주셔서 감사합니다.",
+                        "{name}마음 써주셔서 감사드립니다."
+                    ]
+                },
+                wreath: {
+                    formal: [
+                        "{name}모친상에 정성스런 조화를 보내주셔서 깊이 감사드립니다.\n어머니 가시는 길이 더욱 아름다웠습니다.",
+                        "{name}아름다운 화환을 보내주셔서 진심으로 감사드립니다.\n따뜻한 마음 잘 받았습니다."
+                    ],
+                    warm: [
+                        "{name}아름다운 조화 보내주셔서 정말 감사합니다.\n어머니께서도 기뻐하셨을 것 같습니다.",
+                        "{name}정성스런 화환 보내주셔서 감사합니다.\n큰 위로가 되었습니다."
+                    ],
+                    simple: [
+                        "{name}조화 보내주셔서 감사합니다.",
+                        "{name}화환 보내주셔서 감사드립니다."
+                    ]
+                },
+                contact: {
+                    formal: [
+                        "{name}모친상에 따뜻한 위로의 말씀 전해주셔서 감사드립니다.\n큰 힘이 되었습니다.",
+                        "{name}진심 어린 조의와 위로 전해주셔서 깊이 감사드립니다.\n어머니 편안히 보내드렸습니다."
+                    ],
+                    warm: [
+                        "{name}따뜻한 위로 전해주셔서 정말 감사합니다.\n마음이 많이 따뜻해졌습니다.",
+                        "{name}위로의 말씀 전해주셔서 감사합니다.\n큰 힘이 되었습니다."
+                    ],
+                    simple: [
+                        "{name}위로 전해주셔서 감사합니다.",
+                        "{name}연락 주셔서 감사드립니다."
+                    ]
+                }
+            },
+            // 빙부상 - 사위
+            soninlaw_father: {
+                visit: {
+                    formal: [
+                        "{name}바쁘신 중에도 빙부상에 직접 찾아와 주셔서 깊이 감사드립니다.\n장인어른께서 편안히 가실 수 있도록 함께 해주신 덕분에 큰 위로가 되었습니다.",
+                        "{name}먼 길 마다않고 빙부의 마지막 길에 함께 해주셔서 진심으로 감사드립니다.\n따뜻한 위로 잊지 않겠습니다."
+                    ],
+                    warm: [
+                        "{name}어려운 시간에 직접 와주셔서 정말 감사합니다.\n장인어른 편안히 보내드렸습니다. 큰 힘이 되었습니다.",
+                        "{name}바쁘신데도 찾아와 주셔서 감사합니다.\n덕분에 잘 모시고 보내드렸습니다."
+                    ],
+                    simple: [
+                        "{name}직접 찾아와 주셔서 감사합니다.\n큰 위로가 되었습니다.",
+                        "{name}바쁘신 중에 와주셔서 감사드립니다."
+                    ]
+                },
+                visitMoney: {
+                    formal: [
+                        "{name}바쁘신 중에도 빙부상에 직접 찾아와 주시고 정성까지 보내주셔서 깊이 감사드립니다.\n장인어른께서 편안히 가실 수 있었습니다.",
+                        "{name}먼 길 오시고 따뜻한 마음까지 전해주셔서 진심으로 감사드립니다.\n좋은 곳으로 가셨습니다."
+                    ],
+                    warm: [
+                        "{name}직접 와주시고 정성까지 보내주셔서 정말 감사합니다.\n장인어른 편안히 보내드렸습니다.",
+                        "{name}찾아와 주시고 마음까지 써주셔서 감사합니다.\n큰 위로와 힘이 되었습니다."
+                    ],
+                    simple: [
+                        "{name}찾아와 주시고 정성 보내주셔서 감사합니다.",
+                        "{name}와주시고 마음 써주셔서 감사드립니다."
+                    ]
+                },
+                money: {
+                    formal: [
+                        "{name}빙부상에 정성스런 부의를 보내주셔서 깊이 감사드립니다.\n따뜻한 마음 잘 받았습니다.",
+                        "{name}어려운 때 위로와 정성을 보내주셔서 진심으로 감사드립니다.\n장인어른 편안히 모시고 보내드렸습니다."
+                    ],
+                    warm: [
+                        "{name}따뜻한 마음과 정성 보내주셔서 정말 감사합니다.\n덕분에 힘이 났습니다.",
+                        "{name}위로와 정성 보내주셔서 감사합니다.\n잘 보내드렸습니다."
+                    ],
+                    simple: [
+                        "{name}정성 보내주셔서 감사합니다.",
+                        "{name}마음 써주셔서 감사드립니다."
+                    ]
+                },
+                wreath: {
+                    formal: [
+                        "{name}빙부상에 정성스런 조화를 보내주셔서 깊이 감사드립니다.\n장인어른 가시는 길이 더욱 아름다웠습니다.",
+                        "{name}아름다운 화환을 보내주셔서 진심으로 감사드립니다.\n따뜻한 마음 잘 받았습니다."
+                    ],
+                    warm: [
+                        "{name}아름다운 조화 보내주셔서 정말 감사합니다.\n큰 위로가 되었습니다.",
+                        "{name}정성스런 화환 보내주셔서 감사합니다.\n잘 보내드렸습니다."
+                    ],
+                    simple: [
+                        "{name}조화 보내주셔서 감사합니다.",
+                        "{name}화환 보내주셔서 감사드립니다."
+                    ]
+                },
+                contact: {
+                    formal: [
+                        "{name}빙부상에 따뜻한 위로의 말씀 전해주셔서 감사드립니다.\n큰 힘이 되었습니다.",
+                        "{name}진심 어린 조의와 위로 전해주셔서 깊이 감사드립니다.\n장인어른 편안히 보내드렸습니다."
+                    ],
+                    warm: [
+                        "{name}따뜻한 위로 전해주셔서 정말 감사합니다.\n마음이 많이 따뜻해졌습니다.",
+                        "{name}위로의 말씀 전해주셔서 감사합니다.\n큰 힘이 되었습니다."
+                    ],
+                    simple: [
+                        "{name}위로 전해주셔서 감사합니다.",
+                        "{name}연락 주셔서 감사드립니다."
+                    ]
+                }
+            },
+            // 빙모상 - 사위
+            soninlaw_mother: {
+                visit: {
+                    formal: [
+                        "{name}바쁘신 중에도 빙모상에 직접 찾아와 주셔서 깊이 감사드립니다.\n장모님께서 편안히 가실 수 있도록 함께 해주신 덕분에 큰 위로가 되었습니다.",
+                        "{name}먼 길 마다않고 빙모의 마지막 길에 함께 해주셔서 진심으로 감사드립니다.\n따뜻한 위로 잊지 않겠습니다."
+                    ],
+                    warm: [
+                        "{name}어려운 시간에 직접 와주셔서 정말 감사합니다.\n장모님 편안히 보내드렸습니다. 큰 힘이 되었습니다.",
+                        "{name}바쁘신데도 찾아와 주셔서 감사합니다.\n덕분에 잘 모시고 보내드렸습니다."
+                    ],
+                    simple: [
+                        "{name}직접 찾아와 주셔서 감사합니다.\n큰 위로가 되었습니다.",
+                        "{name}바쁘신 중에 와주셔서 감사드립니다."
+                    ]
+                },
+                visitMoney: {
+                    formal: [
+                        "{name}바쁘신 중에도 빙모상에 직접 찾아와 주시고 정성까지 보내주셔서 깊이 감사드립니다.\n장모님께서 편안히 가실 수 있었습니다.",
+                        "{name}먼 길 오시고 따뜻한 마음까지 전해주셔서 진심으로 감사드립니다.\n좋은 곳으로 가셨습니다."
+                    ],
+                    warm: [
+                        "{name}직접 와주시고 정성까지 보내주셔서 정말 감사합니다.\n장모님 편안히 보내드렸습니다.",
+                        "{name}찾아와 주시고 마음까지 써주셔서 감사합니다.\n큰 위로와 힘이 되었습니다."
+                    ],
+                    simple: [
+                        "{name}찾아와 주시고 정성 보내주셔서 감사합니다.",
+                        "{name}와주시고 마음 써주셔서 감사드립니다."
+                    ]
+                },
+                money: {
+                    formal: [
+                        "{name}빙모상에 정성스런 부의를 보내주셔서 깊이 감사드립니다.\n따뜻한 마음 잘 받았습니다.",
+                        "{name}어려운 때 위로와 정성을 보내주셔서 진심으로 감사드립니다.\n장모님 편안히 모시고 보내드렸습니다."
+                    ],
+                    warm: [
+                        "{name}따뜻한 마음과 정성 보내주셔서 정말 감사합니다.\n덕분에 힘이 났습니다.",
+                        "{name}위로와 정성 보내주셔서 감사합니다.\n잘 보내드렸습니다."
+                    ],
+                    simple: [
+                        "{name}정성 보내주셔서 감사합니다.",
+                        "{name}마음 써주셔서 감사드립니다."
+                    ]
+                },
+                wreath: {
+                    formal: [
+                        "{name}빙모상에 정성스런 조화를 보내주셔서 깊이 감사드립니다.\n장모님 가시는 길이 더욱 아름다웠습니다.",
+                        "{name}아름다운 화환을 보내주셔서 진심으로 감사드립니다.\n따뜻한 마음 잘 받았습니다."
+                    ],
+                    warm: [
+                        "{name}아름다운 조화 보내주셔서 정말 감사합니다.\n큰 위로가 되었습니다.",
+                        "{name}정성스런 화환 보내주셔서 감사합니다.\n잘 보내드렸습니다."
+                    ],
+                    simple: [
+                        "{name}조화 보내주셔서 감사합니다.",
+                        "{name}화환 보내주셔서 감사드립니다."
+                    ]
+                },
+                contact: {
+                    formal: [
+                        "{name}빙모상에 따뜻한 위로의 말씀 전해주셔서 감사드립니다.\n큰 힘이 되었습니다.",
+                        "{name}진심 어린 조의와 위로 전해주셔서 깊이 감사드립니다.\n장모님 편안히 보내드렸습니다."
+                    ],
+                    warm: [
+                        "{name}따뜻한 위로 전해주셔서 정말 감사합니다.\n마음이 많이 따뜻해졌습니다.",
+                        "{name}위로의 말씀 전해주셔서 감사합니다.\n큰 힘이 되었습니다."
+                    ],
+                    simple: [
+                        "{name}위로 전해주셔서 감사합니다.",
+                        "{name}연락 주셔서 감사드립니다."
+                    ]
+                }
+            }
+        };
+
+        // 조문객과의 관계별 메시지 변형
+        const visitorVariations = {
+            friend: { prefix: "", suffix: "친구의 마음" },
+            colleague: { prefix: "업무로 바쁘신 중에도", suffix: "동료분의 마음" },
+            boss: { prefix: "바쁘신 일정에도", suffix: "베풀어주신 은혜" },
+            subordinate: { prefix: "바쁜 중에도", suffix: "따뜻한 마음" },
+            relative: { prefix: "먼 길 마다않고", suffix: "가족의 정" },
+            teacher: { prefix: "귀한 시간 내어", suffix: "선생님의 은혜" },
+            neighbor: { prefix: "", suffix: "이웃의 정" },
+            acquaintance: { prefix: "", suffix: "따뜻한 마음" },
+            business: { prefix: "바쁘신 업무 중에도", suffix: "베풀어주신 정성" }
+        };
+        
+        function generateMessage() {
+            const mournerRelation = document.getElementById('mournerRelation').value;
+            const visitorRelation = document.getElementById('visitorRelation').value;
+            const condolenceType = document.getElementById('condolenceType').value;
+            const tone = document.querySelector('input[name="tone"]:checked').value;
+            const recipientName = document.getElementById('recipientName').value;
+            
+            if (!mournerRelation || !visitorRelation || !condolenceType) {
+                showToast('모든 필수 항목을 선택해주세요.');
+                return;
+            }
+            
+            // 기본 관계 추출 (son_father -> son_father, daughter_father -> son_father 로 통일)
+            let baseRelation = mournerRelation;
+            if (mournerRelation.startsWith('daughter_')) {
+                baseRelation = mournerRelation.replace('daughter_', 'son_');
+            } else if (mournerRelation.startsWith('grandchild_')) {
+                baseRelation = 'son_father'; // 손자/손녀는 아들 템플릿 사용
+            } else if (mournerRelation.startsWith('daughterinlaw_')) {
+                baseRelation = 'son_' + mournerRelation.split('_')[1]; // 며느리는 아들 템플릿 사용
+            } else if (mournerRelation.startsWith('spouse_')) {
+                baseRelation = 'son_father'; // 배우자는 아들 템플릿 사용
+            }
+            
+            // 조문 방식 매핑
+            let condolenceKey = condolenceType;
+            if (condolenceType === 'wreathMoney') {
+                condolenceKey = 'visitMoney'; // 화환+부의금은 방문+부의금 템플릿 사용
+            } else if (condolenceType === 'all') {
+                condolenceKey = 'visitMoney'; // 전체는 방문+부의금 템플릿 사용
+            }
+            
+            // 메시지 템플릿 가져오기
+            let messageTemplates = messages[baseRelation]?.[condolenceKey]?.[tone];
+            
+            // 템플릿이 없으면 기본값 사용
+            if (!messageTemplates) {
+                messageTemplates = messages['son_father']['visit'][tone];
+            }
+            
+            // 랜덤 선택
+            const randomIndex = Math.floor(Math.random() * messageTemplates.length);
+            let message = messageTemplates[randomIndex];
+            
+            // 조문객 관계에 따른 커스터마이징
+            const variation = visitorVariations[visitorRelation];
+            if (variation.prefix && message.includes('바쁘신')) {
+                message = message.replace(/바쁘신 중에도|바쁘신데도|바쁘신 일정에도/g, variation.prefix);
+            }
+            
+            // 이름 치환
+            message = message.replace('{name}', recipientName ? recipientName + '님, ' : '');
+            
+            // 메시지 표시
+            document.getElementById('messageText').textContent = message;
+            document.getElementById('messageContainer').style.display = 'block';
+        }
+        
+        function copyMessage() {
+            const messageText = document.getElementById('messageText').textContent;
+            
+            // 클립보드 API 사용
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(messageText).then(() => {
+                    showToast('메시지가 복사되었습니다.');
+                }).catch(() => {
+                    fallbackCopy(messageText);
+                });
+            } else {
+                fallbackCopy(messageText);
+            }
+        }
+        
+        function fallbackCopy(text) {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed";
+            textArea.style.left = "-999999px";
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            
+            try {
+                document.execCommand('copy');
+                showToast('메시지가 복사되었습니다.');
+            } catch (err) {
+                showToast('복사에 실패했습니다. 직접 선택해서 복사해주세요.');
+            }
+            
+            document.body.removeChild(textArea);
+        }
+        
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+        
+        // 엔터키로 메시지 생성
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                const activeElement = document.activeElement;
+                if (activeElement.id !== 'messageText') {
+                    e.preventDefault();
+                    generateMessage();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
